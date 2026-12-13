@@ -66,6 +66,7 @@ class GetSpecificOptions
     public function aroundGetSpecificOptions(Table $subject, callable $proceed, $ids, $withEmpty): array
     {
         $storeId          = $subject->getAttribute()->getStoreId();
+        $memoStoreId      = $storeId ?? '';
         $attributeId      = $subject->getAttribute()->getId();
         $optionsIdsToLoad = [];
         $options          = [];
@@ -76,11 +77,11 @@ class GetSpecificOptions
         foreach ($optionIds as $optionId) {
             if (
                 $optionId === null ||
-                !isset($this->_specificOptions[$storeId][$attributeId][$optionId])
+                !isset($this->_specificOptions[$memoStoreId][$attributeId][$optionId])
             ) {
                 $optionsIdsToLoad[] = $optionId;
             } else {
-                $options[] = $this->_specificOptions[$storeId][$attributeId][$optionId];
+                $options[] = $this->_specificOptions[$memoStoreId][$attributeId][$optionId];
             }
         }
 
@@ -107,9 +108,9 @@ class GetSpecificOptions
             //Merge loaded options for already loaded options
             array_walk(
                 $loadedOptions,
-                function ($loadedOption) use ($storeId, $attributeId, &$options)
+                function ($loadedOption) use ($memoStoreId, $attributeId, &$options)
                 {
-                    $this->_specificOptions[$storeId][$attributeId][$loadedOption['value']] = $loadedOption;
+                    $this->_specificOptions[$memoStoreId][$attributeId][$loadedOption['value']] = $loadedOption;
                     $options[]                                                              = $loadedOption;
                 });
         }
